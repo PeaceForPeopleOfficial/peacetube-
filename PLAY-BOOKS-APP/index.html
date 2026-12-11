@@ -479,22 +479,20 @@
 
         .listen-line-item {
             display: inline;
-            padding: 2px 4px;
-            border-radius: 6px;
+            padding: 1px 3px;
+            border-radius: 5px;
             cursor: pointer;
-            transition: background-color 0.2s ease, color 0.2s ease;
+            transition: background-color 0.2s ease;
         }
 
         .listen-line-item:hover {
-            background-color: rgba(109, 40, 217, 0.1);
+            background-color: rgba(109, 40, 217, 0.08);
         }
 
         .listen-line-item.speaking-active {
-            background-color: rgba(217, 119, 6, 0.24);
-            color: var(--text-dark);
+            background-color: rgba(217, 119, 6, 0.22);
             box-decoration-break: clone;
             -webkit-box-decoration-break: clone;
-            font-weight: 600;
         }
 
         .line-audio-bar {
@@ -998,9 +996,9 @@
                 </div>
             </div>
             <div style="margin-bottom: 10px;">
-                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Bangla / TTS Voice</label>
+                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Voice Engine</label>
                 <select id="voiceSelectDropdown" class="form-select" style="padding: 6px 8px; font-size: 12px;" onchange="changeSelectedVoice(this.value)">
-                    <option value="">Auto Bangla Voice</option>
+                    <option value="">Auto Best Voice</option>
                 </select>
             </div>
             <div style="font-size: 12px; font-weight: 600;">Theme</div>
@@ -1104,17 +1102,17 @@
                 <!-- LINE-BY-LINE VOICE CONTROLS -->
                 <div class="line-audio-bar" id="lineAudioControlBar">
                     <span id="lineAudioStatusText" style="color: var(--text-muted); font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                        যেকোনো লাইনে ট্যাপ করে শুনুন
+                        যেকোনো বাক্যে ট্যাপ করে শুনুন
                     </span>
                     <div style="display: flex; gap: 5px; flex-shrink: 0;">
-                        <button class="line-ctrl-btn" onclick="stepSpeechLine(-1)" title="Previous Line">
-                            <i class="fa-solid fa-backward-step"></i> Line
+                        <button class="line-ctrl-btn" onclick="stepSpeechLine(-1)" title="Previous Sentence">
+                            <i class="fa-solid fa-backward-step"></i> Prev
                         </button>
                         <button class="line-ctrl-btn primary-pill" onclick="toggleAudio()" title="Play / Pause">
                             <i class="fa-solid fa-play" id="readerInlineAudioIcon"></i>
                         </button>
-                        <button class="line-ctrl-btn" onclick="stepSpeechLine(1)" title="Next Line">
-                            Line <i class="fa-solid fa-forward-step"></i>
+                        <button class="line-ctrl-btn" onclick="stepSpeechLine(1)" title="Next Sentence">
+                            Next <i class="fa-solid fa-forward-step"></i>
                         </button>
                         <button class="line-ctrl-btn" onclick="cycleAudioRate()" title="Speed">
                             <span id="readerAudioRateLabel">0.85x</span>
@@ -1300,7 +1298,7 @@
                 
                 <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; margin-top: 20px; text-align: left; font-size: 12px; line-height: 1.7;">
                     <strong>✨ Hybrid Smart Tracker Features:</strong><br>
-                    • Tap-to-Listen Line Reader: Tap any line/sentence to hear it in Bangla with live highlight.<br>
+                    • Tap-to-Listen Sentence Reader: Tap any sentence to hear it without breaking the written text.<br>
                     • Instant Home Navigation: Return to Home/Library anytime while reading.<br>
                     • Reading Progress & Resume: Tracks last read page for every book.<br>
                     • Bi-directional Sync: Complete tasks inside reader OR main tracker.<br>
@@ -1423,7 +1421,7 @@
         let currentPageIndex = 0;
         let fontSize = 15;
         let isSpeaking = false;
-        let speechUtterance = null;
+        let speechTimerId = null;
         let audioRate = 0.85;
         let selectedVoiceUri = "";
         let activePdfDoc = null;
@@ -1517,7 +1515,7 @@
             const select = document.getElementById('voiceSelectDropdown');
             if (!select || !('speechSynthesis' in window)) return;
             const voices = window.speechSynthesis.getVoices() || [];
-            let optionsHtml = '<option value="">Auto Bangla Voice (bn-BD / bn-IN)</option>';
+            let optionsHtml = '<option value="">Auto Best Voice (বাংলা অগ্রাধিকার)</option>';
             voices.forEach((v) => {
                 const isBangla = /bn/i.test(v.lang) || /bangla|bengali/i.test(v.name);
                 const tag = isBangla ? ' (বাংলা)' : '';
@@ -1533,9 +1531,10 @@
             showToast("✅ ভয়েস নির্বাচন সংরক্ষিত হয়েছে!");
         }
 
-        function pickBestBanglaVoice() {
+        function pickBestVoice() {
             if (!('speechSynthesis' in window)) return null;
             const voices = window.speechSynthesis.getVoices() || [];
+            if (voices.length === 0) return null;
             if (selectedVoiceUri) {
                 const exact = voices.find(v => v.voiceURI === selectedVoiceUri);
                 if (exact) return exact;
@@ -1545,7 +1544,8 @@
                 voices.find(v => /^bn[-_]IN$/i.test(v.lang)) ||
                 voices.find(v => /^bn/i.test(v.lang)) ||
                 voices.find(v => /bangla|bengali/i.test(v.name)) ||
-                null
+                voices.find(v => v.default) ||
+                voices[0]
             );
         }
 
@@ -1602,7 +1602,7 @@
             toast.classList.add('show');
             setTimeout(() => {
                 toast.classList.remove('show');
-            }, 2500);
+            }, 2600);
         }
 
         function shareGlobalApp() {
@@ -2078,11 +2078,19 @@
             container.innerHTML = html;
         }
 
-        function splitTextIntoReadableLines(rawText) {
+        /* SAFE SENTENCE SPLITTING WITHOUT BREAKING ABBREVIATIONS OR DECIMALS */
+        function splitTextIntoSafeSentences(rawText) {
             if (!rawText || !rawText.trim()) return [];
-            const normalized = rawText.replace(/\s+/g, ' ').trim();
-            const parts = normalized.match(/[^।.!?।?!]+[।.!?।?!]?/g) || [normalized];
-            return parts.map(s => s.trim()).filter(Boolean);
+            const cleaned = rawText.replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
+            const abbrevPlaceholder = '§§DOT§§';
+            const protectedText = cleaned
+                .replace(/\b(ড|শ্রী|মো|প্রফেসর|অধ্যাপক|মি|মিসেস|Dr|Mr|Mrs|Ms|Prof|Sr|Jr|Vol|No|Fig|Sec|Art)\./gi, (m) => m.slice(0, -1) + abbrevPlaceholder)
+                .replace(/(\d)\.(\d)/g, `$1${abbrevPlaceholder}$2`);
+
+            const rawParts = protectedText.match(/[^।.!?।?!]+[।.!?।?!]?/g) || [protectedText];
+            return rawParts
+                .map(s => s.replace(new RegExp(abbrevPlaceholder, 'g'), '.').trim())
+                .filter(Boolean);
         }
 
         function escapeHtmlText(str) {
@@ -2093,11 +2101,17 @@
                 .replace(/"/g, '&quot;');
         }
 
-        function buildInteractiveLinesHtml(lines, startIdx) {
-            return lines.map((line, offset) => {
+        /* PRESERVES ORIGINAL WORDING & SPELLING INTACT; HIGHLIGHTS SENTENCES FOR AUDIO */
+        function renderParagraphWithSentenceSpans(text, startIdx, paragraphStyle) {
+            const sentences = splitTextIntoSafeSentences(text);
+            if (sentences.length === 0) {
+                return `<p style="${paragraphStyle}">${escapeHtmlText(text)}</p>`;
+            }
+            const spans = sentences.map((sentence, offset) => {
                 const idx = startIdx + offset;
-                return `<span class="listen-line-item" data-line-idx="${idx}" onclick="playFromLineIndex(${idx}, false)" title="ট্যাপ করে এই লাইন শুনুন">${escapeHtmlText(line)} </span>`;
-            }).join('');
+                return `<span class="listen-line-item" data-line-idx="${idx}" onclick="playFromLineIndex(${idx}, false)" title="ট্যাপ করে এই বাক্য শুনুন">${escapeHtmlText(sentence)}</span>`;
+            }).join(' ');
+            return `<p style="${paragraphStyle}">${spans}</p>`;
         }
 
         async function renderReaderContent() {
@@ -2139,18 +2153,18 @@
                 document.getElementById('pageIndicator').innerText = `${currentPageIndex + 1}/${totalPages}${previewText}`;
 
                 const pageExtractedText = (book.extractedTexts && book.extractedTexts[currentPageIndex]) ? book.extractedTexts[currentPageIndex].trim() : "";
-                const pdfLines = pageExtractedText ? splitTextIntoReadableLines(pageExtractedText) : [];
-                currentLineSegments = pdfLines;
+                const pdfSentences = pageExtractedText ? splitTextIntoSafeSentences(pageExtractedText) : [];
+                currentLineSegments = pdfSentences;
 
-                const transcriptHtml = pdfLines.length > 0
+                const transcriptHtml = pdfSentences.length > 0
                     ? `<div style="margin-top: 12px; padding: 10px; border-radius: 10px; background: rgba(109, 40, 217, 0.06); border: 1px solid var(--border-color); font-size: ${fontSize}px;">
                            <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">
-                               <i class="fa-solid fa-ear-listen"></i> লাইন ধরে শুনতে যেকোনো বাক্যে ট্যাপ করুন:
+                               <i class="fa-solid fa-ear-listen"></i> বাক্য ধরে শুনতে যেকোনো বাক্যে ট্যাপ করুন:
                            </div>
-                           <div>${buildInteractiveLinesHtml(pdfLines, 0)}</div>
+                           ${renderParagraphWithSentenceSpans(pageExtractedText, 0, `font-size: ${fontSize}px; color: var(--text-dark); line-height: 1.8;`)}
                        </div>`
                     : `<div style="margin-top: 10px; padding: 10px; border-radius: 10px; background: rgba(217, 119, 6, 0.1); font-size: 11px; color: var(--text-muted);">
-                           ⚠️ এই PDF পৃষ্ঠায় কপিযোগ্য টেক্সট লেয়ার পাওয়া যায়নি (সম্ভবত স্ক্যান/ছবি PDF)। ছবি দেখে পড়ুন; টেক্সট-যুক্ত পৃষ্ঠা বা অধ্যায়ে বাংলা ভয়েস চলবে।
+                           ⚠️ এই PDF পৃষ্ঠায় টেক্সট লেয়ার পাওয়া যায়নি (সম্ভবত স্ক্যান/ইমেজ PDF)। মূল PDF পৃষ্ঠাটি দেখে পড়ুন।
                        </div>`;
 
                 contentBox.innerHTML = `
@@ -2162,9 +2176,9 @@
                 `;
 
                 if (lineStatusEl) {
-                    lineStatusEl.innerText = pdfLines.length > 0
-                        ? `এই পেজে ${pdfLines.length}টি লাইন আছে — যেকোনো লাইনে ট্যাপ করুন`
-                        : "এই স্ক্যান PDF পেজে অডিও টেক্সট নেই";
+                    lineStatusEl.innerText = pdfSentences.length > 0
+                        ? `এই পেজে ${pdfSentences.length}টি বাক্য — যেকোনোটিতে ট্যাপ করুন`
+                        : "এই PDF পেজে অডিও টেক্সট নেই";
                 }
 
                 if (activePdfDoc) {
@@ -2215,24 +2229,25 @@
                 const boxTitle = chapter.boxTitle || "সংবিধানের কণ্ঠস্বর";
                 const boxText = chapter.boxText || "সংবিধান আমাদের মৌলিক অধিকার রক্ষা করে এবং দায়িত্বশীল নাগরিক হতে শেখায়।";
 
-                const mainLines = splitTextIntoReadableLines(chapter.text || "");
-                const quoteLines = splitTextIntoReadableLines(boxText);
-                currentLineSegments = [...mainLines, ...quoteLines];
+                const mainText = chapter.text || "";
+                const mainSentences = splitTextIntoSafeSentences(mainText);
+                const quoteSentences = splitTextIntoSafeSentences(boxText);
+                currentLineSegments = [...mainSentences, ...quoteSentences];
 
                 if (lineStatusEl) {
                     lineStatusEl.innerText = currentLineSegments.length > 0
-                        ? `মোট ${currentLineSegments.length}টি লাইন — যেকোনো লাইনে ট্যাপ করে শুনুন`
+                        ? `মোট ${currentLineSegments.length}টি বাক্য — যেকোনোটিতে ট্যাপ করুন`
                         : "এই অধ্যায়ে কোনো লেখা নেই";
                 }
 
                 contentBox.innerHTML = `
-                    <span class="chapter-badge">${chapter.title || "অধ্যায়"}</span>
+                    <span class="chapter-badge">${escapeHtmlText(chapter.title || "অধ্যায়")}</span>
                     <h2 style="font-size: 16px; margin-bottom: 10px; color: var(--primary); font-weight:700;">${escapeHtmlText(chapter.title || "")}</h2>
-                    <p style="font-size: ${fontSize}px; color: var(--text-dark); margin-bottom: 14px; line-height: 1.85;">${buildInteractiveLinesHtml(mainLines, 0)}</p>
+                    ${renderParagraphWithSentenceSpans(mainText, 0, `font-size: ${fontSize}px; color: var(--text-dark); margin-bottom: 14px; line-height: 1.85;`)}
                     
                     <div class="hadith-quote">
                         <div class="quote-title"><i class="fa-solid fa-bullhorn"></i> ${escapeHtmlText(boxTitle)}</div>
-                        <div style="font-size: ${Math.max(12, fontSize - 2)}px;">"${buildInteractiveLinesHtml(quoteLines, mainLines.length)}"</div>
+                        ${renderParagraphWithSentenceSpans(boxText, mainSentences.length, `font-size: ${Math.max(12, fontSize - 2)}px; color: var(--text-dark); line-height: 1.75;`)}
                     </div>
                 `;
 
@@ -2381,7 +2396,7 @@
                 const goalLabel = customTrackerGoals[i] || "আত্মশুদ্ধি ও নাগরিক অধিকার অনুশীলন";
                 html += `
                     <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                        <span style="font-size: 13px; font-weight: 600; flex: 1;">দিন ${i}: ${goalLabel}</span>
+                        <span style="font-size: 13px; font-weight: 600; flex: 1;">দিন ${i}: ${escapeHtmlText(goalLabel)}</span>
                         <i class="fa-solid fa-pen" onclick="editTrackerGoal(${i})" title="Edit Goal" style="font-size: 12px; color: var(--text-muted); cursor: pointer; padding: 4px;"></i>
                         <input type="checkbox" id="t_day_${i}" ${isChecked} onchange="toggleTrackerDay(${i}, this.checked)" style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;">
                     </div>
@@ -2463,9 +2478,9 @@
                 html += `
                     <div class="bookmark-item">
                         <div onclick="jumpToBookmark(${bm.bookIndex}, ${bm.pageIndex})" style="cursor: pointer; flex: 1;">
-                            <div style="font-size: 13px; font-weight: 700; color: var(--primary);">${bm.bookTitle}</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">${bm.chapterTitle}</div>
-                            ${bm.note ? `<div style="font-size: 11px; margin-top: 4px; color: var(--text-dark);">📝 ${bm.note}</div>` : ''}
+                            <div style="font-size: 13px; font-weight: 700; color: var(--primary);">${escapeHtmlText(bm.bookTitle)}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">${escapeHtmlText(bm.chapterTitle)}</div>
+                            ${bm.note ? `<div style="font-size: 11px; margin-top: 4px; color: var(--text-dark);">📝 ${escapeHtmlText(bm.note)}</div>` : ''}
                         </div>
                         <i class="fa-solid fa-trash" style="color: #ef4444; cursor: pointer; padding: 4px;" onclick="removeBookmark(${idx})"></i>
                     </div>
@@ -2517,7 +2532,7 @@
             const readerRateLabel = document.getElementById('readerAudioRateLabel');
             if (rateLabel) rateLabel.innerText = labelText;
             if (readerRateLabel) readerRateLabel.innerText = labelText;
-            showToast(`🔊 বাংলা ভয়েস স্পিড: ${labelText}`);
+            showToast(`🔊 ভয়েস স্পিড: ${labelText}`);
             if (isSpeaking && currentLineSegments.length > 0) {
                 playFromLineIndex(activeLineIndex, playAllRemainingLines);
             }
@@ -2535,7 +2550,7 @@
             });
             const lineStatusEl = document.getElementById('lineAudioStatusText');
             if (lineStatusEl && currentLineSegments.length > 0) {
-                lineStatusEl.innerText = `পড়া হচ্ছে: লাইন ${idx + 1}/${currentLineSegments.length}`;
+                lineStatusEl.innerText = `পড়া হচ্ছে: বাক্য ${idx + 1}/${currentLineSegments.length}`;
             }
         }
 
@@ -2544,21 +2559,24 @@
             const book = ebooks[currentBookIndex] || ebooks[0];
             if (!book) return;
             if (book.isPdfFormat && book.extractedTexts) {
-                currentLineSegments = splitTextIntoReadableLines(book.extractedTexts[currentPageIndex] || "");
+                currentLineSegments = splitTextIntoSafeSentences(book.extractedTexts[currentPageIndex] || "");
             } else {
                 const chapters = book.chapters || [{ text: book.text || "" }];
                 const chapter = chapters[currentPageIndex] || chapters[0];
                 currentLineSegments = [
-                    ...splitTextIntoReadableLines(chapter.title || ""),
-                    ...splitTextIntoReadableLines(chapter.text || ""),
-                    ...splitTextIntoReadableLines(chapter.boxText || "")
+                    ...splitTextIntoSafeSentences(chapter.text || ""),
+                    ...splitTextIntoSafeSentences(chapter.boxText || "")
                 ];
             }
         }
 
+        function hasSpeechSynthesisSupport() {
+            return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+        }
+
         function toggleAudio() {
-            if (!('speechSynthesis' in window)) {
-                showToast("আপনার ব্রাউজারে Speech Synthesis সমর্থিত নয়।");
+            if (!hasSpeechSynthesisSupport()) {
+                showToast("⚠️ এই ডিভাইস/ব্রাউজারে Speech Synthesis সমর্থিত নয়।");
                 return;
             }
             if (isSpeaking) {
@@ -2566,7 +2584,7 @@
             } else {
                 ensureLinesPreparedForCurrentBook();
                 if (!currentLineSegments || currentLineSegments.length === 0) {
-                    showToast("এই পৃষ্ঠায় পড়ার মতো কোনো টেক্সট পাওয়া যায়নি।");
+                    showToast("⚠️ এই পৃষ্ঠায় পড়ার মতো কোনো টেক্সট পাওয়া যায়নি।");
                     return;
                 }
                 playFromLineIndex(activeLineIndex || 0, true);
@@ -2574,47 +2592,33 @@
         }
 
         function playFromLineIndex(lineIdx, continueToNextLines = true) {
-            if (!('speechSynthesis' in window)) return;
+            if (!hasSpeechSynthesisSupport()) {
+                showToast("⚠️ এই ব্রাউজারে ভয়েস রিডার সাপোর্ট করছে না।");
+                return;
+            }
             ensureLinesPreparedForCurrentBook();
             if (!currentLineSegments || currentLineSegments.length === 0) {
-                showToast("এই পৃষ্ঠায় পড়ার মতো কোনো টেক্সট পাওয়া যায়নি।");
+                showToast("⚠️ এই পৃষ্ঠায় পড়ার মতো কোনো টেক্সট পাওয়া যায়নি।");
                 return;
+            }
+
+            if (speechTimerId) {
+                clearTimeout(speechTimerId);
+                speechTimerId = null;
             }
 
             const safeIdx = Math.max(0, Math.min(lineIdx, currentLineSegments.length - 1));
             activeLineIndex = safeIdx;
             playAllRemainingLines = continueToNextLines;
 
-            window.speechSynthesis.cancel();
+            try {
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+                window.speechSynthesis.cancel();
+            } catch (e) {}
 
             const textToSpeak = currentLineSegments[safeIdx];
-            const utterance = new SpeechSynthesisUtterance(textToSpeak);
-            const banglaVoice = pickBestBanglaVoice();
-            if (banglaVoice) {
-                utterance.voice = banglaVoice;
-                utterance.lang = banglaVoice.lang || 'bn-BD';
-            } else {
-                utterance.lang = 'bn-BD';
-            }
-            utterance.rate = audioRate;
-            utterance.pitch = 1.0;
-
-            utterance.onend = function() {
-                if (playAllRemainingLines && safeIdx + 1 < currentLineSegments.length) {
-                    playFromLineIndex(safeIdx + 1, true);
-                } else {
-                    stopAudio();
-                }
-            };
-
-            utterance.onerror = function(e) {
-                if (e && e.error === 'interrupted') return;
-                stopAudio();
-                showToast("⚠️ বাংলা ভয়েস প্লে করতে সমস্যা হচ্ছে। Settings থেকে বাংলা ভয়েস বেছে নিন।");
-            };
-
-            speechUtterance = utterance;
-            isSpeaking = true;
             highlightActiveLine(safeIdx);
 
             const homeBtn = document.getElementById('audioToggleBtn');
@@ -2624,15 +2628,58 @@
                 readerBtnIcon.classList.remove('fa-play');
                 readerBtnIcon.classList.add('fa-pause');
             }
+            isSpeaking = true;
 
-            const statusSub = document.getElementById('audioStatusDisplay');
-            if (statusSub) statusSub.innerText = `Line ${safeIdx + 1}/${currentLineSegments.length} (${audioRate}x)`;
+            speechTimerId = setTimeout(() => {
+                try {
+                    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                    const chosenVoice = pickBestVoice();
+                    if (chosenVoice) {
+                        utterance.voice = chosenVoice;
+                        utterance.lang = chosenVoice.lang || 'bn-BD';
+                    } else {
+                        utterance.lang = 'bn-BD';
+                    }
+                    utterance.rate = audioRate;
+                    utterance.pitch = 1.0;
+
+                    let endedHandled = false;
+                    const finishCurrentUtterance = (advanceNext) => {
+                        if (endedHandled) return;
+                        endedHandled = true;
+                        if (advanceNext && playAllRemainingLines && safeIdx + 1 < currentLineSegments.length) {
+                            playFromLineIndex(safeIdx + 1, true);
+                        } else {
+                            stopAudio();
+                        }
+                    };
+
+                    utterance.onend = function() {
+                        finishCurrentUtterance(true);
+                    };
+
+                    utterance.onerror = function(e) {
+                        if (e && e.error === 'interrupted') return;
+                        stopAudio();
+                        showToast("⚠️ ভয়েস প্লে হচ্ছে না। ডিভাইসে TTS ভয়েস ইনস্টল ও অন আছে কি না দেখুন।");
+                    };
+
+                    speechUtterance = utterance;
+                    window.speechSynthesis.speak(utterance);
+
+                    const statusSub = document.getElementById('audioStatusDisplay');
+                    if (statusSub) statusSub.innerText = `Sentence ${safeIdx + 1}/${currentLineSegments.length} (${audioRate}x)`;
+                } catch (err) {
+                    stopAudio();
+                    showToast("⚠️ ভয়েস চালু করতে সমস্যা হয়েছে।");
+                }
+            }, 80);
         }
 
         function stepSpeechLine(delta) {
             ensureLinesPreparedForCurrentBook();
             if (!currentLineSegments || currentLineSegments.length === 0) {
-                showToast("এই পৃষ্ঠায় কোনো লাইন নেই।");
+                showToast("এই পৃষ্ঠায় কোনো বাক্য নেই।");
                 return;
             }
             const nextIdx = Math.max(0, Math.min(currentLineSegments.length - 1, activeLineIndex + delta));
@@ -2641,8 +2688,14 @@
 
         function stopAudio() {
             playAllRemainingLines = false;
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
+            if (speechTimerId) {
+                clearTimeout(speechTimerId);
+                speechTimerId = null;
+            }
+            if (hasSpeechSynthesisSupport()) {
+                try {
+                    window.speechSynthesis.cancel();
+                } catch (e) {}
             }
             isSpeaking = false;
             document.querySelectorAll('.listen-line-item').forEach(el => el.classList.remove('speaking-active'));
@@ -2655,7 +2708,7 @@
             }
             const lineStatusEl = document.getElementById('lineAudioStatusText');
             if (lineStatusEl && currentLineSegments.length > 0) {
-                lineStatusEl.innerText = `যেকোনো লাইনে ট্যাপ করে শুনুন (${currentLineSegments.length} লাইন)`;
+                lineStatusEl.innerText = `যেকোনো বাক্যে ট্যাপ করে শুনুন (${currentLineSegments.length} বাক্য)`;
             }
         }
 
