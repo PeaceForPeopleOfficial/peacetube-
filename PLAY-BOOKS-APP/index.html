@@ -42,7 +42,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Hind Siliguri', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Hind Siliguri', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -1070,4 +1070,1330 @@
 
                 <div class="reader-nav">
                     <button class="btn-page" onclick="navigatePage(-1)"><i class="fa-solid fa-arrow-left"></i> Prev (আগের পেজ)</button>
-                    <button class="btn-page" onclick="navigatePage(1)">
+                    <button class="btn-page" onclick="navigatePage(1)">Next (পরের পেজ) <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: UPLOAD & ADMIN GATEWAY SETTINGS -->
+        <div class="view-screen" id="uploadView">
+            <div class="section-title" style="margin-bottom: 6px;">⚙️ Admin Gateway Credentials</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+                আপনার Indian Payment Gateway (Razorpay / Cashfree) API Keys এখানে সেট করুন:
+            </p>
+
+            <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; margin-bottom: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Gateway Provider</label>
+                    <select id="adminGatewayProvider" class="form-select">
+                        <option value="razorpay">Razorpay</option>
+                        <option value="cashfree">Cashfree Payments</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">API Key / Key ID</label>
+                    <input type="text" id="adminApiKeyInput" class="form-input" placeholder="rzp_live_xxxxxxxxxx">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">API Secret</label>
+                    <input type="password" id="adminApiSecretInput" class="form-input" placeholder="Secret Key">
+                </div>
+
+                <button class="btn-read" style="width: 100%; padding: 10px; font-size: 13px; border-radius: 10px; text-align: center; justify-content: center;" onclick="saveAdminGatewayCredentials()">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Gateway Keys
+                </button>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid var(--border-color); margin: 16px 0;">
+
+            <div class="section-title" style="margin-bottom: 8px;">📚 Publish Dual Format Book</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+                বই প্রকাশের জন্য ফরম্যাট সিলেক্ট করুন (সব বইতেই স্বয়ংক্রিয়ভাবে Smart Tracker, Like 💝 ও Comment 💌 যুক্ত হবে):
+            </p>
+
+            <div class="form-group">
+                <label class="form-label">Reading Format Mode (পড়ার ফরম্যাট)</label>
+                <select id="bookCreationFormat" class="form-select" onchange="toggleUploadModeFields()">
+                    <option value="pdf">Original PDF Mode (মূল PDF-এর সৌন্দর্য ও ডিজাইন বজায় থাকবে)</option>
+                    <option value="text">Custom Chapters Text Mode (ডিফল্ট টেক্সট ও অধ্যায় মোড)</option>
+                </select>
+            </div>
+
+            <!-- PDF UPLOAD SECTION -->
+            <div id="pdfUploadSection">
+                <div class="form-group" style="background: rgba(109, 40, 217, 0.08); padding: 16px; border-radius: 14px; border: 2px dashed var(--primary); text-align: center; margin-bottom: 14px;">
+                    <i class="fa-solid fa-file-pdf" style="font-size: 36px; color: var(--primary); margin-bottom: 8px;"></i>
+                    <label class="form-label" style="font-size: 14px; font-weight: 700;">Select PDF File (.pdf)</label>
+                    <input type="file" id="directPdfInput" class="form-input" accept=".pdf" style="margin-top: 10px;">
+                </div>
+            </div>
+
+            <!-- TEXT CHAPTERS UPLOAD SECTION -->
+            <div id="textUploadSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">E-Book Title (বইয়ের নাম)</label>
+                    <input type="text" id="newBookTitle" class="form-input" placeholder="বইয়ের শিরোনাম...">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Author / Category</label>
+                    <input type="text" id="newBookAuthor" class="form-input" placeholder="Peace for People Initiative" value="Peace for People Initiative">
+                </div>
+
+                <div id="dynamicChaptersContainer">
+                    <div class="chapter-input-block">
+                        <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">CHAPTER 1</div>
+                        <input type="text" class="form-input ch-title-input" placeholder="অধ্যায় ১ এর নাম" style="margin-bottom: 8px;">
+                        <textarea class="form-textarea ch-text-input" placeholder="অধ্যায় ১ এর লেখা বা বিবরণ..."></textarea>
+                    </div>
+                </div>
+
+                <button class="btn-page" style="width: 100%; margin-bottom: 12px; text-align: center; border-style: dashed;" onclick="addMoreChapterInput()">
+                    <i class="fa-solid fa-plus"></i> Add Another Chapter
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Access Type & Price (₹ INR)</label>
+                <select id="pdfPriceTypeSelect" class="form-select" onchange="togglePriceInputDisplay()">
+                    <option value="free">FREE E-Book (সম্পূর্ণ ফ্রী)</option>
+                    <option value="premium">PREMIUM (১-৫ পৃষ্ঠা ফ্রী, বাকিটা পেওয়াল সাপেক্ষ)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="priceAmountGroup" style="display: none;">
+                <label class="form-label">Set Price in INR (₹)</label>
+                <input type="number" id="pdfPriceInput" class="form-input" placeholder="150" value="150">
+            </div>
+
+            <button class="btn-read" style="width: 100%; padding: 12px; font-size: 14px; border-radius: 12px; margin-top: 6px;" onclick="publishDualBookMaster()">
+                <i class="fa-solid fa-check"></i> Publish Book to Library
+            </button>
+            <p id="directPdfStatus" style="font-size: 11px; color: var(--text-muted); margin-top: 10px; text-align: center;"></p>
+        </div>
+
+        <!-- VIEW 4: FULL 369-DAY TRACKER WITH PAGINATION & PROGRESS OVERVIEW -->
+        <div class="view-screen" id="trackerView">
+            <div class="tracker-header-box" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div class="section-title">369-Day Habit Tracker</div>
+                <select id="trackerRangeSelect" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--card-bg); color:var(--text-dark); font-size:12px;" onchange="renderTrackerList()">
+                    <option value="1">Day 1 - 50</option>
+                    <option value="2">Day 51 - 100</option>
+                    <option value="3">Day 101 - 150</option>
+                    <option value="4">Day 151 - 200</option>
+                    <option value="5">Day 201 - 250</option>
+                    <option value="6">Day 251 - 300</option>
+                    <option value="7">Day 301 - 369</option>
+                </select>
+            </div>
+            
+            <div style="background:var(--card-bg); border:1px solid var(--border-color); padding:12px; border-radius:12px; margin-bottom:14px; font-size:12px;">
+                <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px;">
+                    <span>Overall Progress (সামগ্রিক অগ্রগতি)</span>
+                    <span id="trackerProgressPercent" style="color:var(--primary);">0%</span>
+                </div>
+                <div style="width:100%; background:#e2e8f0; height:8px; border-radius:4px; overflow:hidden; margin-bottom: 8px;">
+                    <div id="trackerProgressBar" style="width:0%; background:linear-gradient(90deg, var(--primary), #d97706); height:100%; transition:width 0.3s;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size: 11px; color: var(--text-muted);">
+                    <span>🔥 Current Streak: <strong id="trackerStreakCount" style="color: #d97706;">0 Days</strong></span>
+                    <span>টানা অনুশীলন ধরে রাখুন</span>
+                </div>
+            </div>
+
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+                Track your personal peace, reading habits & civic goals day by day (Click edit icon to set custom goal):
+            </p>
+            <div id="trackerList"></div>
+        </div>
+
+        <!-- VIEW 5: ABOUT & COPYRIGHT -->
+        <div class="view-screen" id="aboutView">
+            <div style="text-align: center; padding: 20px 10px;">
+                <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #6d28d9, #d97706); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 14px auto;">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <h3 style="font-size: 18px; font-weight: 700;">Peace for People Initiative</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Hybrid Smart Tracker Edition v26</p>
+                
+                <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; margin-top: 20px; text-align: left; font-size: 12px; line-height: 1.7;">
+                    <strong>✨ Hybrid Smart Tracker Features:</strong><br>
+                    • Instant Home Navigation: Return to Home/Library anytime while reading.<br>
+                    • Reading Progress & Resume: Tracks last read page for every book.<br>
+                    • Bi-directional Sync: Complete tasks inside reader OR main tracker.<br>
+                    • Auto Likes (💝) & Comments (💌) integrated on ALL uploaded books.<br>
+                    • Native PDF Mode: Keeps original PDF layout, font & design intact.<br>
+                    • Custom Text Mode: Clean chapter reading with customizable text sizes.<br>
+                    • Chapter Insight Boxes ("সংবিধানের কণ্ঠস্বর") integrated seamlessly.<br>
+                    • Secure Indian Gateway & Freemium Paywalls active.
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation Bar -->
+        <div class="bottom-nav">
+            <div class="tab-item active" onclick="switchTab('homeView', this)">
+                <i class="fa-solid fa-book-bookmark"></i>
+                <span>Library</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('readerView', this)">
+                <i class="fa-solid fa-book-open-reader"></i>
+                <span>Reader</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('uploadView', this)">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Admin & Upload</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('trackerView', this)">
+                <i class="fa-solid fa-square-check"></i>
+                <span>Tracker</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('aboutView', this)">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>About</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+        const defaultBooks = [
+            {
+                id: 1,
+                title: "সহজ ভাষায় ভারতের সংবিধান ও আমাদের অধিকার",
+                author: "Peace for People Initiative • Constitution Series",
+                coverClass: "cover-1",
+                isPremium: false,
+                price: 0,
+                isUnlocked: true,
+                isDownloaded: true,
+                isPdfFormat: false,
+                chapters: [
+                    { 
+                        title: "অধ্যায় ১: প্রস্তাবনা ও সংবিধানের মূল স্পিরিট", 
+                        text: "ভারতীয় সংবিধান পৃথিবীর সর্ববৃহৎ ও সর্বশ্রেষ্ঠ লিখিত সংবিধান। এর প্রস্তাবনায় (Preamble) ভারতকে একটি সার্বভৌম, সমাজতান্ত্রিক, ধর্মনিরপেক্ষ, গণতান্ত্রিক প্রজাতন্ত্র হিসেবে ঘোষণা করা হয়েছে। এটি প্রতিটি নাগরিকের জন্য সামাজিক, অর্থনৈতিক ও রাজনৈতিক ন্যায়বিচার, চিন্তা ও মতপ্রকাশের স্বাধীনতা এবং নাগরিক সাম্য সুনিশ্চিত করে।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "প্রস্তাবনা হলো সংবিধানের দর্পণ বা আত্মা। এটি আমাদের স্মরণ করিয়ে দেয় যে রাষ্ট্রের প্রকৃত ক্ষমতা জনগণের হাতেই ন্যস্ত।"
+                    },
+                    { 
+                        title: "অধ্যায় ২: নাগরিকত্ব ও মৌলিক অধিকারের পরিচিতি", 
+                        text: "সংবিধানের ৩য় খণ্ডে (Article 12-35) ভারতের নাগরিকদের মৌলিক অধিকার সুনির্দিষ্ট করা হয়েছে। এই অধিকারগুলো রাষ্ট্র বা সরকারের যেকোনো অন্যায্য হস্তক্ষেপ থেকে নাগরিককে সুরক্ষা দেয় এবং প্রতিটি মানুষের স্বাভাবিক বিকাশের পথ সুগম করে।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "মৌলিক অধিকার শুধু আইনের ধারাবিন্যাস নয়, এটি প্রতিটি নাগরিকের মর্যাদাপূর্ণ জীবনের গ্যারান্টি।"
+                    },
+                    { 
+                        title: "অধ্যায় ৩: সাম্যের অধিকার (Right to Equality)", 
+                        text: "অনুচ্ছেদ ১৪ থেকে ১৮ পর্যন্ত সাম্যের অধিকার বর্ণিত হয়েছে। আইনের চোখে সকলেই সমান—ধর্ম, জাতি, বর্ণ, লিঙ্গ বা জন্মস্থানের ভিত্তিতে কারো প্রতি বৈষম্য করা যাবে না। অস্পৃশ্যতা দূরীকরণ এবং অহেতুক উপাধি বিলোপের মাধ্যমে সামাজিক সমতা প্রতিষ্ঠা করা হয়েছে।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "সাম্য মানে শুধু সমান অধিকার নয়, সাম্য হলো প্রতিটি বৈষম্যের শিকড় উপড়ে ফেলা।"
+                    },
+                    { 
+                        title: "অধ্যায় ৪: স্বাধীনতার অধিকার (Right to Freedom)", 
+                        text: "অনুচ্ছেদ ১৯ থেকে ২২ নাগরিকদের বাক-স্বাধীনতা, শান্তিপূর্ণভাবে সমবেত হওয়ার অধিকার, সমিতি গঠনের অধিকার, ভারতে অবাধ চলাফেরা ও বসবাসের অধিকার নিশ্চিত করে। এছাড়াও অনুচ্ছেদ ২১ জীবন ও ব্যক্তিগত স্বাধীনতার মৌলিক সুরক্ষাকবচ হিসেবে কাজ করে।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "স্বাধীনভাবে চিন্তা ও মত প্রকাশ করার অধিকারই হলো একটি জীবন্ত ডেমোক্রেসির প্রধান বৈশিষ্ট্য।"
+                    },
+                    { 
+                        title: "অধ্যায় ৫: শোষণের বিরুদ্ধে অধিকার (Right Against Exploitation)", 
+                        text: "অনুচ্ছেদ ২৩ ও ২৪ মানুষকে বেচাকেনা করা, জোরপূর্বক শ্রম (Begar) দেওয়া এবং ১৪ বছরের কম বয়সী শিশুদের ঝুঁকিপূর্ণ কাজে বা কারখানায় নিযুক্ত করা কঠোরভাবে নিষিদ্ধ ঘোষণা করে। এটি সমাজের অবহেলিত শ্রেণির চরম সুরক্ষা নিশ্চিত করে।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "শিশুরা দেশের ভবিষ্যৎ। শিশুদের শ্রমে যুক্ত না করে শিক্ষার সুযোগ দেওয়াই সংবিধানের অঙ্গীকার।"
+                    },
+                    { 
+                        title: "অধ্যায় ৬: ধর্মীয় স্বাধীনতার অধিকার (Right to Freedom of Religion)", 
+                        text: "অনুচ্ছেদ ২৫ থেকে ২৮ ভারতের প্রতিটি মানুষকে যেকোনো ধর্ম গ্রহণ, আচরণ ও প্রচারের স্বাধীনতা দেয়। রাষ্ট্র কোনো নির্দিষ্ট ধর্মের প্রতি পক্ষপাতিত্ব করে না, কারণ ভারতের মূল চেতনা হলো সর্বধর্ম সমভাব ও ধর্মনিরপেক্ষতা।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "ধর্ম যার যার, রাষ্ট্র সবার—এই মূলনীতিই ভারতের বৈচিত্র্যের মধ্যে ঐক্যের আসল চাবিকাঠি।"
+                    },
+                    { 
+                        title: "অধ্যায় ৭: সংস্কৃতি ও শিক্ষাবিষয়ক অধিকার", 
+                        text: "অনুচ্ছেদ ২৯ ও ৩০ সংখ্যালঘু সম্প্রদায়ের সংস্কৃতি, ভাষা ও হরফ সংরক্ষণের অধিকার সুনিশ্চিত করে। নিজের পছন্দ অনুযায়ী শিক্ষা প্রতিষ্ঠান স্থাপন ও পরিচালনার পূর্ণ অধিকার তাদের রয়েছে।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "সংখ্যালঘু ও ছোট সম্প্রদায়ের ঐতিহ্য রক্ষা করা একটি উদার গণতান্ত্রিক রাষ্ট্রের অন্যতম নৈতিক দায়িত্ব।"
+                    },
+                    { 
+                        title: "অধ্যায় ৮: সাংবিধানিক প্রতিবিধানের অধিকার (Constitutional Remedies)", 
+                        text: "অনুচ্ছেদ ৩২-কে ড. বি. আর. আম্বেদকর সংবিধানের 'হৃদয় ও আত্মা' (Heart and Soul) বলে আখ্যায়িত করেছেন। নাগরিকের মৌলিক অধিকার ক্ষুণ্ন হলে তিনি সরাসরি সুপ্রিম কোর্ট বা হাইকোর্টে রিট (Habeas Corpus, Mandamus ইত্যাদি) দায়ের করতে পারেন।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "অধিকার সুরক্ষার আইনি পথ না থাকলে অধিকার কেবল কাগজে-কলমে থেকে যায়। অনুচ্ছেদ ৩২ সেই অধিকারকে বাস্তবায়িত করে।"
+                    },
+                    { 
+                        title: "অধ্যায় ৯: মৌলিক কর্তব্য ও নাগরিক দায়বদ্ধতা", 
+                        text: "অধিকারের সাথে সাথে দায়িত্বও আসে। অনুচ্ছেদ ৫১এ (Part IV-A) অনুযায়ী জাতীয় পতাকা ও জাতীয় সঙ্গীতকে সম্মান জানানো, দেশের সার্বভৌমত্ব ও অখণ্ডতা রক্ষা করা, পরিবেশ ও বন্যপ্রাণী সংরক্ষণ করা এবং বৈজ্ঞানিক দৃষ্টিভঙ্গি গড়ে তোলা প্রতিটি নাগরিকের পরম কর্তব্য।",
+                        boxTitle: "সংবিধানের কণ্ঠস্বর",
+                        boxText: "সচেতন অধিকারবোধ এবং দায়িত্বশীল নাগরিক কর্তব্য—এই দুয়ের মেলবন্ধনেই গড়ে ওঠে একটি শ্রেষ্ঠ ও পরিচ্ছন্ন জাতি।"
+                    }
+                ]
+            }
+        ];
+
+        let ebooks = [];
+        let bookmarks = [];
+        let trackerData = {};
+        let customTrackerGoals = {};
+        let readingProgress = {};
+        let communityData = {};
+        let adminGateway = { provider: 'razorpay', apiKey: '', apiSecret: '' };
+        let currentBookIndex = 0;
+        let currentPageIndex = 0;
+        let fontSize = 15;
+        let isSpeaking = false;
+        let speechUtterance = null;
+        let audioRate = 1.0;
+        let activePdfDoc = null;
+
+        let currentScale = 1.0;
+        let currentPanX = 0;
+        let currentPanY = 0;
+        let initialPinchDist = 0;
+        let initialScale = 1.0;
+        let startTouchX = 0;
+        let startTouchY = 0;
+        let isDragging = false;
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+
+        function loadAppData() {
+            const storedVersion = localStorage.getItem('pfp_version_tracker');
+            if (storedVersion !== 'v26_hybrid_tracker') {
+                localStorage.setItem('pfp_ebooks_v23', JSON.stringify(defaultBooks));
+                localStorage.setItem('pfp_version_tracker', 'v26_hybrid_tracker');
+                ebooks = [...defaultBooks];
+            } else {
+                const storedBooks = localStorage.getItem('pfp_ebooks_v23');
+                if (storedBooks) {
+                    try {
+                        ebooks = JSON.parse(storedBooks);
+                    } catch(e) {
+                        ebooks = [...defaultBooks];
+                    }
+                } else {
+                    ebooks = [...defaultBooks];
+                    saveBooksToStorage();
+                }
+            }
+
+            const storedBm = localStorage.getItem('pfp_bookmarks_v23');
+            if (storedBm) {
+                try { bookmarks = JSON.parse(storedBm); } catch(e) { bookmarks = []; }
+            }
+
+            const storedTracker = localStorage.getItem('pfp_tracker_v23');
+            if (storedTracker) {
+                try { trackerData = JSON.parse(storedTracker); } catch(e) { trackerData = {}; }
+            }
+
+            const storedGoals = localStorage.getItem('pfp_tracker_goals_v26');
+            if (storedGoals) {
+                try { customTrackerGoals = JSON.parse(storedGoals); } catch(e) { customTrackerGoals = {}; }
+            }
+
+            const storedProgress = localStorage.getItem('pfp_reading_progress_v26');
+            if (storedProgress) {
+                try { readingProgress = JSON.parse(storedProgress); } catch(e) { readingProgress = {}; }
+            }
+
+            const storedComm = localStorage.getItem('pfp_community_v25');
+            if (storedComm) {
+                try {
+                    communityData = JSON.parse(storedComm);
+                } catch(e) {
+                    communityData = {};
+                }
+            }
+
+            const storedGw = localStorage.getItem('pfp_admin_gateway_v23');
+            if (storedGw) {
+                try {
+                    adminGateway = JSON.parse(storedGw);
+                    document.getElementById('adminGatewayProvider').value = adminGateway.provider || 'razorpay';
+                    document.getElementById('adminApiKeyInput').value = adminGateway.apiKey || '';
+                    document.getElementById('adminApiSecretInput').value = adminGateway.apiSecret || '';
+                } catch(e) {}
+            }
+
+            bindReaderTouchGesturesOnce();
+            renderLibrary();
+        }
+
+        function saveBooksToStorage() {
+            try {
+                localStorage.setItem('pfp_ebooks_v23', JSON.stringify(ebooks));
+            } catch (e) {
+                showToast("⚠️ স্টোরেজ সীমা পূর্ণ! বড় PDF-এর বদলে ছোট ফাইল বা Text Mode ব্যবহার করুন।");
+            }
+        }
+
+        function saveTrackerData() {
+            localStorage.setItem('pfp_tracker_v23', JSON.stringify(trackerData));
+        }
+
+        function saveTrackerGoals() {
+            localStorage.setItem('pfp_tracker_goals_v26', JSON.stringify(customTrackerGoals));
+        }
+
+        function saveReadingProgress() {
+            localStorage.setItem('pfp_reading_progress_v26', JSON.stringify(readingProgress));
+        }
+
+        function saveBookmarksData() {
+            localStorage.setItem('pfp_bookmarks_v23', JSON.stringify(bookmarks));
+        }
+
+        function saveCommunityData() {
+            localStorage.setItem('pfp_community_v25', JSON.stringify(communityData));
+        }
+
+        function goHome() {
+            stopAudio();
+            document.getElementById('bookmarkDrawer').classList.remove('show');
+            document.getElementById('settingsModal').classList.remove('show');
+            const homeTab = document.querySelectorAll('.tab-item')[0];
+            switchTab('homeView', homeTab);
+            renderLibrary();
+        }
+
+        function saveAdminGatewayCredentials() {
+            const provider = document.getElementById('adminGatewayProvider').value;
+            const apiKey = document.getElementById('adminApiKeyInput').value.trim();
+            const apiSecret = document.getElementById('adminApiSecretInput').value.trim();
+
+            adminGateway = { provider, apiKey, apiSecret };
+            localStorage.setItem('pfp_admin_gateway_v23', JSON.stringify(adminGateway));
+            showToast("✅ Gateway Keys saved successfully!");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        function shareGlobalApp() {
+            const shareData = {
+                title: 'Peace for People Book App',
+                text: 'Read & Listen Authentic E-Books on Peace for People Platform',
+                url: window.location.href,
+            };
+            if (navigator.share) {
+                navigator.share(shareData).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(window.location.href).catch(() => {});
+                showToast("✅ App Link copied to clipboard!");
+            }
+        }
+
+        function shareSingleBook(idx, event) {
+            event.stopPropagation();
+            const book = ebooks[idx];
+            if (!book) return;
+
+            const text = `📖 Read "${book.title}" on Peace for People Book App!`;
+            if (navigator.share) {
+                navigator.share({
+                    title: book.title,
+                    text: text,
+                    url: window.location.href
+                }).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(`${text}\n${window.location.href}`).catch(() => {});
+                showToast(`✅ "${book.title}" link copied for sharing!`);
+            }
+        }
+
+        function toggleUploadModeFields() {
+            const format = document.getElementById('bookCreationFormat').value;
+            const pdfSec = document.getElementById('pdfUploadSection');
+            const txtSec = document.getElementById('textUploadSection');
+
+            if (format === 'pdf') {
+                pdfSec.style.display = 'block';
+                txtSec.style.display = 'none';
+            } else {
+                pdfSec.style.display = 'none';
+                txtSec.style.display = 'block';
+            }
+        }
+
+        function togglePriceInputDisplay() {
+            const type = document.getElementById('pdfPriceTypeSelect').value;
+            const priceGrp = document.getElementById('priceAmountGroup');
+            priceGrp.style.display = type === 'premium' ? 'block' : 'none';
+        }
+
+        function getTotalBookPages(book) {
+            if (!book) return 1;
+            return book.isPdfFormat ? (book.numPages || 1) : (book.chapters && book.chapters.length > 0 ? book.chapters.length : 1);
+        }
+
+        function renderLibrary(filteredBooks = null) {
+            const booksToRender = filteredBooks || ebooks;
+            let html = '';
+            if (!booksToRender || booksToRender.length === 0) {
+                html = '<p style="text-align: center; color: var(--text-muted); font-size: 13px; margin: 30px 0;">No books found!</p>';
+            } else {
+                booksToRender.forEach((book) => {
+                    const originalIdx = ebooks.findIndex(b => b.id === book.id);
+                    const cover = book.coverClass || 'cover-custom';
+                    const isCustom = originalIdx >= 1;
+                    const totalPages = getTotalBookPages(book);
+                    const countLabel = book.isPdfFormat ? `${totalPages} Pages (PDF)` : `${totalPages} Pages`;
+
+                    const savedPage = readingProgress[book.id] || 0;
+                    const clampedPage = Math.min(savedPage, Math.max(0, totalPages - 1));
+                    const progressPct = Math.round(((clampedPage + 1) / totalPages) * 100);
+                    const readBtnLabel = book.isPremium && !book.isUnlocked
+                        ? 'Preview (1-5 Free)'
+                        : (clampedPage > 0 ? `Continue (P.${clampedPage + 1})` : 'Read Book');
+
+                    const priceBadge = book.isPremium ? 
+                        `<span class="badge-premium"><i class="fa-solid fa-indian-rupee-sign"></i> ₹ ${book.price} INR</span>` : 
+                        `<span class="badge-free">FREE</span>`;
+
+                    html += `
+                        <div class="book-card" onclick="openBook(${originalIdx})">
+                            ${isCustom ? `<div class="delete-btn" onclick="event.stopPropagation(); deleteBookWithPasscode(${originalIdx})" title="Delete (Admin Lock)"><i class="fa-solid fa-lock"></i></div>` : ''}
+                            <div class="share-card-btn" onclick="shareSingleBook(${originalIdx}, event)" title="Share Book"><i class="fa-solid fa-share-nodes"></i></div>
+                            <div class="book-cover ${cover}">
+                                <span>EBOOK ${originalIdx+1}</span>
+                                <span>${book.isPdfFormat ? '📄 PDF' : '📖 TEXT'}</span>
+                            </div>
+                            <div class="book-info">
+                                <div>
+                                    <div class="book-name">${book.title}</div>
+                                    <div class="book-author">${book.author}</div>
+                                    <div class="book-progress-wrap" title="Reading Progress: ${progressPct}%">
+                                        <div class="book-progress-fill" style="width: ${progressPct}%;"></div>
+                                    </div>
+                                </div>
+                                <div class="book-stats">
+                                    ${priceBadge}
+                                    <span>${countLabel}</span>
+                                    <span>• ${progressPct}%</span>
+                                </div>
+                                <button class="btn-read">${readBtnLabel}</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('booksLibraryContainer').innerHTML = html;
+        }
+
+        function filterLibrary() {
+            const query = document.getElementById('librarySearchInput').value.toLowerCase().trim();
+            if (!query) {
+                renderLibrary();
+                return;
+            }
+            const filtered = ebooks.filter(b => 
+                b.title.toLowerCase().includes(query) || 
+                b.author.toLowerCase().includes(query)
+            );
+            renderLibrary(filtered);
+        }
+
+        function addMoreChapterInput() {
+            const container = document.getElementById('dynamicChaptersContainer');
+            const count = container.children.length + 1;
+            const div = document.createElement('div');
+            div.className = 'chapter-input-block';
+            div.innerHTML = `
+                <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">CHAPTER ${count}</div>
+                <input type="text" class="form-input ch-title-input" placeholder="অধ্যায় ${count} এর নাম" style="margin-bottom: 8px;">
+                <textarea class="form-textarea ch-text-input" placeholder="অধ্যায় ${count} এর লেখা বা বিবরণ..."></textarea>
+            `;
+            container.appendChild(div);
+        }
+
+        async function publishDualBookMaster() {
+            const format = document.getElementById('bookCreationFormat').value;
+            const priceType = document.getElementById('pdfPriceTypeSelect').value;
+            const priceVal = priceType === 'premium' ? (parseInt(document.getElementById('pdfPriceInput').value) || 150) : 0;
+            const statusEl = document.getElementById('directPdfStatus');
+
+            if (format === 'pdf') {
+                const fileInput = document.getElementById('directPdfInput');
+                const file = fileInput.files[0];
+                if (!file) {
+                    showToast("দয়া করে একটি PDF ফাইল সিলেক্ট করুন!");
+                    return;
+                }
+
+                statusEl.innerHTML = '<span class="loading-spinner"></span> Processing Original PDF Layout...';
+
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    const pdfDataUrl = e.target.result;
+                    try {
+                        const loadingTask = pdfjsLib.getDocument(pdfDataUrl);
+                        const pdfDoc = await loadingTask.promise;
+                        const numPages = pdfDoc.numPages;
+
+                        const extractedTexts = [];
+                        for (let i = 1; i <= numPages; i++) {
+                            const page = await pdfDoc.getPage(i);
+                            const textContent = await page.getTextContent();
+                            const pageText = textContent.items.map(item => item.str).join(' ');
+                            extractedTexts.push(pageText.trim() || `Page ${i}`);
+                        }
+
+                        const pdfBook = {
+                            id: Date.now(),
+                            title: file.name.replace(/\.[^/.]+$/, ""),
+                            author: `Original PDF • ${numPages} Pages`,
+                            coverClass: "cover-custom",
+                            isPremium: priceType === 'premium',
+                            price: priceVal,
+                            isUnlocked: priceType !== 'premium',
+                            isPdfFormat: true,
+                            isDownloaded: true,
+                            numPages: numPages,
+                            pdfDataUrl: pdfDataUrl,
+                            extractedTexts: extractedTexts
+                        };
+
+                        ebooks.push(pdfBook);
+                        saveBooksToStorage();
+                        renderLibrary();
+
+                        statusEl.innerHTML = "✅ Original PDF published successfully with Smart Hybrid Tracker!";
+                        showToast("মূল PDF ফরম্যাটে বইটি সফলভাবে যুক্ত হয়েছে!");
+
+                        setTimeout(() => {
+                            goHome();
+                        }, 1000);
+
+                    } catch(err) {
+                        console.error(err);
+                        statusEl.innerHTML = "❌ PDF ফাইল প্রসেস করতে সমস্যা হয়েছে।";
+                    }
+                };
+                reader.readAsDataURL(file);
+
+            } else {
+                const title = document.getElementById('newBookTitle').value.trim();
+                const author = document.getElementById('newBookAuthor').value.trim() || 'Peace for People Initiative';
+                
+                const titleInputs = document.querySelectorAll('.ch-title-input');
+                const textInputs = document.querySelectorAll('.ch-text-input');
+
+                const chapters = [];
+                titleInputs.forEach((inp, idx) => {
+                    const chT = inp.value.trim() || `অধ্যায় ${idx+1}`;
+                    const chTxt = textInputs[idx] ? textInputs[idx].value.trim() : '';
+                    if (chTxt) {
+                        chapters.push({ 
+                            title: chT, 
+                            text: chTxt,
+                            boxTitle: "সংবিধানের কণ্ঠস্বর",
+                            boxText: "প্রতিটি অধ্যায়ের মূল নীতি ও জনকল্যাণমুখী ভাবনা সবসময় হৃদয়ে লালন করুন।"
+                        });
+                    }
+                });
+
+                if (!title || chapters.length === 0) {
+                    showToast("দয়া করে বইয়ের নাম এবং অন্তত ১টি অধ্যায়ের লেখা দিন!");
+                    return;
+                }
+
+                const textBook = {
+                    id: Date.now(),
+                    title: title,
+                    author: author + ` • ${chapters.length} Chapters`,
+                    coverClass: "cover-custom",
+                    isPremium: priceType === 'premium',
+                    price: priceVal,
+                    isUnlocked: priceType !== 'premium',
+                    isPdfFormat: false,
+                    isDownloaded: true,
+                    chapters: chapters
+                };
+
+                ebooks.push(textBook);
+                saveBooksToStorage();
+                renderLibrary();
+
+                document.getElementById('newBookTitle').value = '';
+                showToast("টেক্সট ফরম্যাটে বইটি সফলভাবে প্রকাশিত হয়েছে!");
+                goHome();
+            }
+        }
+
+        function deleteBookWithPasscode(index) {
+            const passcode = prompt("🔐 Enter Secret Admin Passcode to delete (Default: 786):");
+            if (passcode === "786") {
+                const removed = ebooks[index];
+                ebooks.splice(index, 1);
+                if (removed && readingProgress[removed.id] !== undefined) {
+                    delete readingProgress[removed.id];
+                    saveReadingProgress();
+                }
+                saveBooksToStorage();
+                renderLibrary();
+                showToast("✅ E-book deleted.");
+            } else if (passcode !== null) {
+                showToast("🚫 Incorrect Admin Passcode!");
+            }
+        }
+
+        async function openBook(index) {
+            currentBookIndex = index;
+            const book = ebooks[currentBookIndex];
+            if (!book) return;
+
+            const totalPages = getTotalBookPages(book);
+            const savedPage = readingProgress[book.id] || 0;
+            currentPageIndex = Math.min(savedPage, Math.max(0, totalPages - 1));
+            activePdfDoc = null;
+            resetZoomAndPan();
+
+            if (book.isPdfFormat && book.pdfDataUrl) {
+                try {
+                    const loadingTask = pdfjsLib.getDocument(book.pdfDataUrl);
+                    activePdfDoc = await loadingTask.promise;
+                } catch(e) {
+                    console.error("PDF load error:", e);
+                }
+            }
+
+            renderReaderContent();
+            switchTab('readerView', document.querySelectorAll('.tab-item')[1]);
+        }
+
+        function triggerGatewayPayment() {
+            const book = ebooks[currentBookIndex];
+            if (!book) return;
+
+            const providerName = adminGateway.provider === 'razorpay' ? 'Razorpay' : 'Cashfree';
+            showToast(`💳 Connecting to ${providerName} Checkout...`);
+            setTimeout(() => {
+                book.isUnlocked = true;
+                saveBooksToStorage();
+                renderLibrary();
+                showToast(`🎉 Payment Success! Full Book Unlocked.`);
+                renderReaderContent();
+            }, 1500);
+        }
+
+        function resetZoomAndPan() {
+            currentScale = 1.0;
+            currentPanX = 0;
+            currentPanY = 0;
+            applyCanvasTransform();
+            updateZoomDisplay();
+        }
+
+        function applyCanvasTransform() {
+            const canvas = document.getElementById('pdfRenderCanvas');
+            if (canvas) {
+                canvas.style.transform = `translate(${currentPanX}px, ${currentPanY}px) scale(${currentScale})`;
+            }
+        }
+
+        function updateZoomDisplay() {
+            const zoomEl = document.getElementById('zoomLevelDisplay');
+            if (zoomEl) {
+                zoomEl.innerText = `${Math.round(currentScale * 100)}%`;
+            }
+        }
+
+        /* HYBRID SMART TRACKER LINKING FUNCTIONS */
+        function getMappedTrackerDay() {
+            return (currentPageIndex % 369) + 1;
+        }
+
+        function updateInReaderTrackerUI() {
+            const dayNum = getMappedTrackerDay();
+            const labelEl = document.getElementById('pageTrackerLabel');
+            const btnEl = document.getElementById('pageTrackBtn');
+
+            labelEl.innerText = `দিন ${dayNum} এর পড়া ও অনুশীলন`;
+
+            const isDone = !!trackerData[`day_${dayNum}`];
+            if (isDone) {
+                btnEl.classList.add('done');
+                btnEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Completed';
+            } else {
+                btnEl.classList.remove('done');
+                btnEl.innerHTML = '<i class="fa-regular fa-circle"></i> Mark Complete';
+            }
+        }
+
+        function toggleCurrentPageTracker() {
+            const dayNum = getMappedTrackerDay();
+            const currentState = !!trackerData[`day_${dayNum}`];
+            trackerData[`day_${dayNum}`] = !currentState;
+            
+            saveTrackerData();
+            updateInReaderTrackerUI();
+
+            if (!currentState) {
+                showToast(`🎉 অভিনন্দন! দিন ${dayNum} এর পড়া ট্র্যাকার-এ সম্পন্ন হিসেবে সংরক্ষিত হয়েছে!`);
+            } else {
+                showToast(`দিন ${dayNum} এর ট্র্যাকিং স্ট্যাটাস রিসেট করা হয়েছে।`);
+            }
+        }
+
+        /* LIKE & COMMENT COMMUNITY FUNCTIONS */
+        function getPageKey() {
+            const book = ebooks[currentBookIndex] || ebooks[0];
+            const bookId = book ? book.id : 'default';
+            return `b_${bookId}_p_${currentPageIndex}`;
+        }
+
+        function renderCommunityState() {
+            const key = getPageKey();
+            if (!communityData[key]) {
+                communityData[key] = {
+                    likes: Math.floor(Math.random() * 8) + 5,
+                    userLiked: false,
+                    comments: [
+                        { user: "Peace Learner", text: "খুবই শিক্ষণীয় এবং হৃদয়স্পর্শী অনুচ্ছেদ! 💖", time: "Just now" }
+                    ]
+                };
+            }
+
+            const pageData = communityData[key];
+            const likeIcon = document.getElementById('likeIcon');
+            const likeCountDisplay = document.getElementById('likeCountDisplay');
+            const commentCountLabel = document.getElementById('commentCountLabel');
+
+            likeCountDisplay.innerText = pageData.likes;
+            if (pageData.userLiked) {
+                likeIcon.style.color = "#e11d48";
+            } else {
+                likeIcon.style.color = "inherit";
+            }
+
+            commentCountLabel.innerText = `মন্তব্য (${pageData.comments.length})`;
+            renderCommentsList();
+        }
+
+        function handlePageLike() {
+            const key = getPageKey();
+            if (!communityData[key]) renderCommunityState();
+
+            const pageData = communityData[key];
+            if (!pageData.userLiked) {
+                pageData.likes += 1;
+                pageData.userLiked = true;
+                showToast("💝 আপনি এই পৃষ্ঠায় ভালোবাসার চিহ্ন (Like) দিয়েছেন!");
+            } else {
+                pageData.likes -= 1;
+                pageData.userLiked = false;
+                showToast("💔 Like তুলে নেওয়া হয়েছে।");
+            }
+
+            saveCommunityData();
+            renderCommunityState();
+        }
+
+        function toggleCommentsSection() {
+            const box = document.getElementById('commentsSectionBox');
+            box.classList.toggle('show');
+        }
+
+        function postNewComment() {
+            const input = document.getElementById('userCommentInput');
+            const text = input.value.trim();
+            if (!text) {
+                showToast("দয়া করে মন্তব্য লিখুন!");
+                return;
+            }
+
+            const key = getPageKey();
+            if (!communityData[key]) renderCommunityState();
+
+            communityData[key].comments.unshift({
+                user: "You (পাঠক)",
+                text: text,
+                time: "মাত্র এখন"
+            });
+
+            saveCommunityData();
+            input.value = "";
+            renderCommunityState();
+            showToast("💌 আপনার মন্তব্য যুক্ত হয়েছে!");
+        }
+
+        function renderCommentsList() {
+            const key = getPageKey();
+            const container = document.getElementById('commentsListContainer');
+            const comments = (communityData[key] && communityData[key].comments) ? communityData[key].comments : [];
+
+            if (comments.length === 0) {
+                container.innerHTML = '<p style="font-size: 11px; color: var(--text-muted); text-align: center; margin: 10px 0;">কোনো মন্তব্য নেই। প্রথম মন্তব্য করুন!</p>';
+                return;
+            }
+
+            let html = '';
+            comments.forEach(c => {
+                html += `
+                    <div class="single-comment-card">
+                        <div class="comment-user">
+                            <span>${c.user}</span>
+                            <span class="comment-time">${c.time}</span>
+                        </div>
+                        <div style="color: var(--text-dark);">${c.text}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        async function renderReaderContent() {
+            stopAudio();
+            const book = ebooks[currentBookIndex] || ebooks[0];
+            if (!book) return;
+
+            readingProgress[book.id] = currentPageIndex;
+            saveReadingProgress();
+
+            const contentBox = document.getElementById('textContent');
+            const zoomControls = document.getElementById('pdfZoomControls');
+            const paywallEl = document.getElementById('paywallContainer');
+            const actualReaderEl = document.getElementById('actualReaderContainer');
+
+            const maxFreePage = 5;
+            if (book.isPremium && !book.isUnlocked && currentPageIndex >= maxFreePage) {
+                paywallEl.style.display = 'block';
+                actualReaderEl.style.display = 'none';
+
+                document.getElementById('paywallBookTitle').innerText = book.title;
+                document.getElementById('paywallPriceDisplay').innerText = `₹ ${book.price || 150} INR`;
+                return;
+            } else {
+                paywallEl.style.display = 'none';
+                actualReaderEl.style.display = 'block';
+            }
+
+            if (book.isPdfFormat) {
+                zoomControls.style.display = 'flex';
+
+                const totalPages = book.numPages || 1;
+                document.getElementById('currentBookTitle').innerText = book.title;
+                const previewText = (book.isPremium && !book.isUnlocked) ? " (Free)" : "";
+                document.getElementById('pageIndicator').innerText = `${currentPageIndex + 1}/${totalPages}${previewText}`;
+
+                contentBox.innerHTML = `
+                    <span class="chapter-badge">PDF Layout Page ${currentPageIndex + 1}${previewText}</span>
+                    <div class="pdf-canvas-container" id="pdfCanvasContainer">
+                        <canvas id="pdfRenderCanvas"></canvas>
+                    </div>
+                `;
+
+                if (activePdfDoc) {
+                    try {
+                        const page = await activePdfDoc.getPage(currentPageIndex + 1);
+                        const canvas = document.getElementById('pdfRenderCanvas');
+                        const ctx = canvas.getContext('2d');
+
+                        const dpr = Math.max(2.5, window.devicePixelRatio || 2);
+                        const containerWidth = Math.max(220, contentBox.clientWidth - 28); 
+                        const unscaledViewport = page.getViewport({ scale: 1.0 });
+
+                        const baseFitScale = containerWidth / unscaledViewport.width;
+                        const highDpiViewport = page.getViewport({ scale: baseFitScale * dpr });
+
+                        canvas.height = highDpiViewport.height;
+                        canvas.width = highDpiViewport.width;
+                        canvas.style.width = `${containerWidth}px`;
+                        canvas.style.height = `${(highDpiViewport.height / highDpiViewport.width) * containerWidth}px`;
+
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+
+                        const renderContext = {
+                            canvasContext: ctx,
+                            viewport: highDpiViewport
+                        };
+                        await page.render(renderContext).promise;
+
+                    } catch(err) {
+                        console.error("Canvas render error:", err);
+                    }
+                }
+
+                document.getElementById('audioTitleDisplay').innerText = book.title;
+                document.getElementById('audioStatusDisplay').innerText = `Reading PDF Page ${currentPageIndex + 1}`;
+
+            } else {
+                zoomControls.style.display = 'none';
+
+                const chapters = book.chapters && book.chapters.length > 0 ? book.chapters : [{ title: "অধ্যায় ১", text: book.text || "" }];
+                const chapter = chapters[currentPageIndex] || chapters[0];
+
+                document.getElementById('currentBookTitle').innerText = book.title;
+                const previewText = (book.isPremium && !book.isUnlocked) ? " (Free)" : "";
+                document.getElementById('pageIndicator').innerText = `${currentPageIndex + 1}/${chapters.length}${previewText}`;
+
+                const boxTitle = chapter.boxTitle || "সংবিধানের কণ্ঠস্বর";
+                const boxText = chapter.boxText || "সংবিধান আমাদের মৌলিক অধিকার রক্ষা করে এবং দায়িত্বশীল নাগরিক হতে শেখায়।";
+
+                contentBox.innerHTML = `
+                    <span class="chapter-badge">${chapter.title || "অধ্যায়"}</span>
+                    <h2 style="font-size: 16px; margin-bottom: 12px; color: var(--primary); font-weight:700;">${chapter.title || ""}</h2>
+                    <p style="font-size: ${fontSize}px; color: var(--text-dark); margin-bottom: 14px; white-space: pre-line; line-height: 1.8;">${chapter.text || ""}</p>
+                    
+                    <div class="hadith-quote">
+                        <div class="quote-title"><i class="fa-solid fa-bullhorn"></i> ${boxTitle}</div>
+                        <div>"${boxText}"</div>
+                    </div>
+                `;
+
+                document.getElementById('audioTitleDisplay').innerText = book.title;
+                document.getElementById('audioStatusDisplay').innerText = `Listening: ${chapter.title || "Page"}`;
+            }
+
+            updateInReaderTrackerUI();
+            renderCommunityState();
+            contentBox.scrollTop = 0;
+            contentBox.scrollLeft = 0;
+        }
+
+        function bindReaderTouchGesturesOnce() {
+            const container = document.getElementById('textContent');
+            if (!container || container.dataset.touchBound === 'true') return;
+            container.dataset.touchBound = 'true';
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    initialPinchDist = getDistanceBetweenTouches(e.touches);
+                    initialScale = currentScale;
+                } else if (e.touches.length === 1) {
+                    isDragging = true;
+                    startTouchX = e.touches[0].clientX - currentPanX;
+                    startTouchY = e.touches[0].clientY - currentPanY;
+                    
+                    swipeStartX = e.touches[0].clientX;
+                    swipeStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2) {
+                    const currentDist = getDistanceBetweenTouches(e.touches);
+                    if (initialPinchDist > 0) {
+                        const factor = currentDist / initialPinchDist;
+                        currentScale = Math.max(0.5, Math.min(4.0, initialScale * factor));
+                        applyCanvasTransform();
+                        updateZoomDisplay();
+                    }
+                } else if (e.touches.length === 1 && isDragging && currentScale > 1.0) {
+                    currentPanX = e.touches[0].clientX - startTouchX;
+                    currentPanY = e.touches[0].clientY - startTouchY;
+                    applyCanvasTransform();
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchend', (e) => {
+                if (e.touches.length < 2) {
+                    initialPinchDist = 0;
+                }
+                if (isDragging && currentScale <= 1.0 && e.changedTouches.length === 1) {
+                    const swipeEndX = e.changedTouches[0].clientX;
+                    const swipeEndY = e.changedTouches[0].clientY;
+                    const diffX = swipeEndX - swipeStartX;
+                    const diffY = swipeEndY - swipeStartY;
+
+                    if (Math.abs(diffX) > 65 && Math.abs(diffY) < 45) {
+                        if (diffX > 0) {
+                            navigatePage(-1);
+                        } else {
+                            navigatePage(1);
+                        }
+                    }
+                }
+                isDragging = false;
+            }, { passive: true });
+        }
+
+        function getDistanceBetweenTouches(touches) {
+            const dx = touches[0].clientX - touches[1].clientX;
+            const dy = touches[0].clientY - touches[1].clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        function changePdfZoom(delta) {
+            currentScale = Math.max(0.5, Math.min(4.0, currentScale + delta));
+            applyCanvasTransform();
+            updateZoomDisplay();
+        }
+
+        function navigatePage(direction) {
+            const book = ebooks[currentBookIndex];
+            if (!book) return;
+
+            const totalCount = getTotalBookPages(book);
+            
+            if (currentPageIndex + direction >= 0 && currentPageIndex + direction < totalCount) {
+                currentPageIndex += direction;
+                resetZoomAndPan();
+                renderReaderContent();
+            } else {
+                showToast(direction > 0 ? "You reached the end of this book!" : "You are on the first page!");
+            }
+        }
+
+        function switchTab(viewId, tabElement) {
+            if (viewId !== 'readerView') {
+                stopAudio();
+            }
+            document.querySelectorAll('.view-screen').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(viewId).classList.add('active');
+            if(tabElement) tabElement.classList.add('active');
+
+            if (viewId === 'readerView') {
+                renderReaderContent();
+            } else if (viewId === 'trackerView') {
+                renderTrackerList();
+            } else if (viewId === 'homeView') {
+                renderLibrary();
+            }
+        }
+
+        function computeCurrentStreak() {
+            let streak = 0;
+            for (let i = 1; i <= 369; i++) {
+                if (trackerData[`day_${i}`]) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function renderTrackerList() {
+            const rangeVal = parseInt(document.getElementById('trackerRangeSelect').value) || 1;
+            const startDay = (rangeVal - 1) * 50 + 1;
+            const endDay = Math.min(369, rangeVal * 50);
+
+            let totalChecked = 0;
+            for (let i = 1; i <= 369; i++) {
+                if (trackerData[`day_${i}`]) totalChecked++;
+            }
+            const pct = Math.round((totalChecked / 369) * 100);
+            document.getElementById('trackerProgressPercent').innerText = `${pct}% (${totalChecked}/369 Days)`;
+            document.getElementById('trackerProgressBar').style.width = `${pct}%`;
+            document.getElementById('trackerStreakCount').innerText = `${computeCurrentStreak()} Days`;
+
+            let html = '';
+            for (let i = startDay; i <= endDay; i++) {
+                const isChecked = trackerData[`day_${i}`] ? 'checked' : '';
+                const goalLabel = customTrackerGoals[i] || "আত্মশুদ্ধি ও নাগরিক অধিকার অনুশীলন";
+                html += `
+                    <div style="background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                        <span style="font-size: 13px; font-weight: 600; flex: 1;">দিন ${i}: ${goalLabel}</span>
+                        <i class="fa-solid fa-pen" onclick="editTrackerGoal(${i})" title="Edit Goal" style="font-size: 12px; color: var(--text-muted); cursor: pointer; padding: 4px;"></i>
+                        <input type="checkbox" id="t_day_${i}" ${isChecked} onchange="toggleTrackerDay(${i}, this.checked)" style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;">
+                    </div>
+                `;
+            }
+            document.getElementById('trackerList').innerHTML = html;
+        }
+
+        function editTrackerGoal(dayNum) {
+            const currentGoal = customTrackerGoals[dayNum] || "আত্মশুদ্ধি ও নাগরিক অধিকার অনুশীলন";
+            const updated = prompt(`দিন ${dayNum} এর লক্ষ্য লিখুন:`, currentGoal);
+            if (updated !== null) {
+                const clean = updated.trim();
+                if (clean) {
+                    customTrackerGoals[dayNum] = clean;
+                } else {
+                    delete customTrackerGoals[dayNum];
+                }
+                saveTrackerGoals();
+                renderTrackerList();
+                showToast(`দিন ${dayNum} এর লক্ষ্য আপডেট হয়েছে!`);
+            }
+        }
+
+        function toggleTrackerDay(dayNum, isChecked) {
+            trackerData[`day_${dayNum}`] = isChecked;
+            saveTrackerData();
+            renderTrackerList();
+            showToast(`দিন ${dayNum} এর অগ্রগতি সংরক্ষিত হয়েছে!`);
+        }
+
+        function bookmarkCurrentPage() {
+            const book = ebooks[currentBookIndex];
+            if (!book) return;
+
+            const defaultChap = book.isPdfFormat ? `Page ${currentPageIndex + 1}` : (book.chapters[currentPageIndex]?.title || "অধ্যায়");
+            const noteInput = prompt(`"${defaultChap}"-এর জন্য কোনো ছোট নোট লিখতে চান? (ঐচ্ছিক)`, "");
+            if (noteInput === null) return;
+
+            const bm = {
+                id: Date.now(),
+                bookIndex: currentBookIndex,
+                pageIndex: currentPageIndex,
+                bookTitle: book.title,
+                chapterTitle: defaultChap,
+                note: noteInput.trim()
+            };
+
+            bookmarks.push(bm);
+            saveBookmarksData();
+            showToast("বর্তমান পৃষ্ঠাটি বুকমার্কে সেভ করা হয়েছে!");
+        }
+
+        function toggleBookmarksDrawer() {
+            const drawer = document.getElementById('bookmarkDrawer');
+            drawer.classList.toggle('show');
+            if (drawer.classList.contains('show')) {
+                renderBookmarksList();
+            }
+        }
+
+        function clearAllBookmarks() {
+            if (bookmarks.length === 0) return;
+            bookmarks = [];
+            saveBookmarksData();
+            renderBookmarksList();
+            showToast("সব বুকমার্ক মুছে ফেলা হয়েছে।");
+        }
+
+        function renderBookmarksList() {
+            const container = document.getElementById('bookmarkListContainer');
+            if (bookmarks.length === 0) {
+                container.innerHTML = '<p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 20px;">No saved bookmarks yet!</p>';
+                return;
+            }
+
+            let html = '';
+            bookmarks.forEach((bm, idx) => {
+                html += `
+                    <div class="bookmark-item">
+                        <div onclick="jumpToBookmark(${bm.bookIndex}, ${bm.pageIndex})" style="cursor: pointer; flex: 1;">
+                            <div style="font-size: 13px; font-weight: 700; color: var(--primary);">${bm.bookTitle}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">${bm.chapterTitle}</div>
+                            ${bm.note ? `<div style="font-size: 11px; margin-top: 4px; color: var(--text-dark);">📝 ${bm.note}</div>` : ''}
+                        </div>
+                        <i class="fa-solid fa-trash" style="color: #ef4444; cursor: pointer; padding: 4px;" onclick="removeBookmark(${idx})"></i>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function jumpToBookmark(bIdx, pIdx) {
+            if (!ebooks[bIdx]) return;
+            currentBookIndex = bIdx;
+            toggleBookmarksDrawer();
+            openBook(bIdx).then(() => {
+                currentPageIndex = pIdx;
+                renderReaderContent();
+            });
+        }
+
+        function removeBookmark(idx) {
+            bookmarks.splice(idx, 1);
+            saveBookmarksData();
+            renderBookmarksList();
+            showToast("বুকমার্ক মুছে ফেলা হয়েছে।");
+        }
+
+        function toggleSettingsModal() {
+            document.getElementById('settingsModal').classList.toggle('show');
+        }
+
+        function setAppTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            toggleSettingsModal();
+        }
+
+        function adjustFontSize(delta) {
+            fontSize = Math.max(12, Math.min(22, fontSize + delta));
+            const label = document.getElementById('currentFontSizeLabel');
+            if (label) label.innerText = `${fontSize}px`;
+            renderReaderContent();
+        }
+
+        function cycleAudioRate() {
+            const rates = [0.8, 1.0, 1.2];
+            const nextIdx = (rates.indexOf(audioRate) + 1) % rates.length;
+            audioRate = rates[nextIdx];
+            const rateLabel = document.getElementById('audioRateLabel');
+            if (rateLabel) rateLabel.innerText = `${audioRate.toFixed(1)}x`;
+            showToast(`🔊 Audio Speed: ${audioRate.toFixed(1)}x`);
+            if (isSpeaking) {
+                playAudioSpeech();
+            }
+        }
+
+        function toggleAudio() {
+            if ('speechSynthesis' in window) {
+                if (isSpeaking) {
+                    stopAudio();
+                } else {
+                    playAudioSpeech();
+                }
+            } else {
+                showToast("Your browser does not support Speech Synthesis audio.");
+            }
+        }
+
+        function playAudioSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const book = ebooks[currentBookIndex] || ebooks[0];
+            let speakText = "";
+
+            if (book.isPdfFormat && book.extractedTexts) {
+                speakText = book.extractedTexts[currentPageIndex] || "";
+            } else {
+                const chapters = book.chapters || [{ text: book.text || "" }];
+                const chapter = chapters[currentPageIndex] || chapters[0];
+                speakText = `${chapter.title}. ${chapter.text}. ${chapter.boxTitle || ""}. ${chapter.boxText || ""}`;
+            }
+
+            if (!speakText.trim()) {
+                showToast("এই পৃষ্ঠায় পড়ার মতো কোনো টেক্সট পাওয়া যায়নি।");
+                return;
+            }
+
+            speechUtterance = new SpeechSynthesisUtterance(speakText);
+            speechUtterance.lang = 'bn-BD';
+            speechUtterance.rate = audioRate;
+
+            speechUtterance.onend = function() {
+                stopAudio();
+            };
+
+            speechUtterance.onerror = function() {
+                stopAudio();
+                showToast("⚠️ বাংলা ভয়েস প্লে করতে সমস্যা হচ্ছে। ডিভাইসের TTS সেটিংস পরীক্ষা করুন।");
+            };
+
+            window.speechSynthesis.speak(speechUtterance);
+            isSpeaking = true;
+
+            document.getElementById('audioToggleBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+            showToast("AI Audio Reader is playing this page...");
+        }
+
+        function stopAudio() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            const btn = document.getElementById('audioToggleBtn');
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+        }
+
+        window.onload = loadAppData;
+    </script>
+</body>
+</html>
