@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
     <title>Peace for People — Dual Reader & Hybrid Smart Tracker v28</title>
+    <meta name="theme-color" content="#6d28d9">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -3692,6 +3696,13 @@
     window.currentUserRole = "reader";
     if (typeof window.syncRoleUI === "function") window.syncRoleUI();
   };
-</script>  
+</script>
+   if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./service-worker.js', { scope: './' })
+      .catch((err) => console.warn('ServiceWorker registration failed:', err));
+  });
+} 
 </body>
 </html>
