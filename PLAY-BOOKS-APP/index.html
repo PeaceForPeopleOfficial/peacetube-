@@ -3672,5 +3672,26 @@
     window.currentUserRole = user ? await window.getCurrentUserRole(user.uid) : "reader";
   });
 </script>
+  <script>
+  window.loginWithFirebaseEmail = async function (email, password) {
+    if (!window.firebaseAuth) throw new Error("Firebase Auth ready নয়");
+    const { signInWithEmailAndPassword } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+    const cred = await signInWithEmailAndPassword(window.firebaseAuth, email, password);
+    const role = window.getCurrentUserRole ? await window.getCurrentUserRole(cred.user.uid) : "reader";
+    window.currentFirebaseUser = cred.user;
+    window.currentUserRole = role;
+    if (typeof window.syncRoleUI === "function") window.syncRoleUI();
+    return { user: cred.user, role };
+  };
+
+  window.logoutFirebaseUser = async function () {
+    if (!window.firebaseAuth) return;
+    const { signOut } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+    await signOut(window.firebaseAuth);
+    window.currentFirebaseUser = null;
+    window.currentUserRole = "reader";
+    if (typeof window.syncRoleUI === "function") window.syncRoleUI();
+  };
+</script>  
 </body>
 </html>
