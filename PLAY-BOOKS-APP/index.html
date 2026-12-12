@@ -3639,5 +3639,38 @@
 
         window.onload = loadAppData;
     </script>
+   <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDM09TK0vbETgLJdJM6-k2IOjFuqutYEuM",
+    authDomain: "peace-for-people-books.firebaseapp.com",
+    projectId: "peace-for-people-books",
+    storageBucket: "peace-for-people-books.firebasestorage.app",
+    messagingSenderId: "781104711855",
+    appId: "1:781104711855:web:eee8c9c433f84f9eda6c5a",
+    measurementId: "G-271KD9X637"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  window.firebaseApp = app;
+  window.firebaseAuth = auth;
+  window.firebaseDb = db;
+  window.getCurrentUserRole = async (uid) => {
+    if (!uid) return "reader";
+    const snap = await getDoc(doc(db, "users", uid));
+    return snap.exists() && snap.data().role ? snap.data().role : "reader";
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    window.currentFirebaseUser = user || null;
+    window.currentUserRole = user ? await window.getCurrentUserRole(user.uid) : "reader";
+  });
+</script>
 </body>
 </html>
